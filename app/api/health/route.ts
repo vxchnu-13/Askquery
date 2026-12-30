@@ -1,8 +1,9 @@
+import { connection } from "next/server";
 import { getDb } from "@/lib/db";
 
-export const dynamic = "force-dynamic"; // run on every request, no caching
-
 export async function GET() {
+  await connection(); // run on every request, not at build time
+
   try {
     const sql = getDb();
     const [counts] = await sql`
