@@ -1,4 +1,4 @@
-export async function generateSql(question: string, schema: string) {
+export async function generateSql(question: string, schema: string, previous?: { sql: string; error: string }) {
   const key = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
   if (!key || !model) throw new Error("Gemini settings missing in .env.local");
@@ -12,7 +12,13 @@ order_items.product_id = products.id. orders.amount is the order total.
 Write one SELECT query that answers the question.
 Use only these tables and columns. Explain it in one simple sentence.
 
-Question: ${question}`;
+Also select the value you compare or rank by, with a clear column name.
+Do not use SQL comments.
+
+Question: ${question}
+${previous ? `This SQL failed: ${previous.sql}
+Error: ${previous.error}
+Fix it.` : ""}`;
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
