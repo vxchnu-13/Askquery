@@ -14,6 +14,7 @@ Use only these tables and columns. Explain it in one simple sentence.
 
 Also select the value you compare or rank by, with a clear column name.
 Do not use SQL comments.
+Order monthly or date results by time, other grouped results by largest value first.
 
 Question: ${question}
 ${previous ? `This SQL failed: ${previous.sql}
