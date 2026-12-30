@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-30T13:09:41.318Z",
+  "model": "gemini-3.5-flash-lite",
+  "passed": 29,
+  "total": 30,
+  "accuracy": 96.7,
+  "failures": [
+    {
+      "question": "How many order items are there for laptops?",
+      "generatedSql": "SELECT sum(T1.quantity) AS item_count FROM order_items AS T1 INNER JOIN products AS T2 ON T1.product_id = T2.id WHERE T2.category = 'laptops'"
+    }
+  ]
+}

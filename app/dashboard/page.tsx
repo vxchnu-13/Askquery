@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ResultTable from "./ResultTable";
+import evalResult from "@/eval/results.json";
 
 type Result = { sql: string; explanation: string; rows: Record<string, unknown>[] };
 
@@ -47,7 +48,7 @@ export default function Dashboard() {
     ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1)
     : "--";
   const stats = [
-    ["Accuracy", "--%"],
+    ["Accuracy", `${evalResult.accuracy ?? "--"}%`],
     ["Queries (this session)", times.length],
     ["Avg response time", `${average} s`],
   ];
