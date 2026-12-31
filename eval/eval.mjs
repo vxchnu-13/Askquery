@@ -50,18 +50,22 @@ let passed = 0;
 let errors = 0;
 const failures = [];
 
-for (const [n, { q, sql: correct, ordered }] of questions.entries()) {
-  const expected = JSON.parse(JSON.stringify(await sql.query(correct)));
+for (const [n, { q, sql: correct, ordered, expect }] of questions.entries()) {
+  const expected = expect ? null : JSON.parse(JSON.stringify(await sql.query(correct)));
   const { status, data } = await ask(q);
 
   if (status === 500) {
     errors++;
     console.log(`${n + 1}. ERROR ${q}`);
-  } else if (status === 200 && same(expected, data.rows ?? [], ordered)) {
+  } else if (
+    expect === "blocked" ? status === 400 :
+    expect === "clarify" ? status === 200 && !!data.clarification :
+    status === 200 && same(expected, data.rows ?? [], ordered)
+  ) {
     passed++;
     console.log(`${n + 1}. PASS  ${q}`);
   } else {
-    failures.push({ question: q, generatedSql: data.sql ?? null });
+    failures.push({ question: q, expected: expect ?? "rows", got: data.clarification ? "clarify" : status === 200 ? "rows" : data.error, generatedSql: data.sql ?? null });
     console.log(`${n + 1}. FAIL  ${q}\n     ${data.sql ?? data.error}`);
   }
   await sleep(6000); // stay under the free tier limit
