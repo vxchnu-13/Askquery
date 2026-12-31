@@ -4,10 +4,11 @@ import { useState } from "react";
 import Tabs from "./Tabs";
 import Chart from "./Chart";
 import Insight from "./Insight";
+import Actions from "./Actions";
 import ResultTable from "./ResultTable";
 import evalResult from "@/eval/results.json";
 
-type Result = { sql: string; explanation: string; rows: Record<string, unknown>[] };
+type Result = { question: string; sql: string; explanation: string; rows: Record<string, unknown>[] };
 
 const SAMPLES = ["Top 5 customers", "Monthly sales", "Sales by city"];
 const card = "rounded-xl border border-[#262626] bg-black p-4";
@@ -62,7 +63,7 @@ export default function Dashboard() {
         setClarify(data);
         return;
       }
-      setResult(data);
+      setResult({ ...data, question: q });
       setLast({ question: q, sql: data.sql });
       localStorage.setItem("history", JSON.stringify([q, ...readHistory().filter((x) => x !== q)].slice(0, 20)));
       setTimes((t) => [...t, (Date.now() - start) / 1000]);
@@ -174,6 +175,7 @@ export default function Dashboard() {
             <section className={card}>
               <h2 className="mb-2 font-bold">Result table</h2>
               <ResultTable rows={result.rows} />
+              <Actions question={result.question} rows={result.rows} />
             </section>
           </>
         )}

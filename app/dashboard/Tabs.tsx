@@ -1,3 +1,4 @@
+import { readFavourites } from "./Actions";
 import evalResult from "@/eval/results.json";
 import questions from "@/eval/questions.json";
 
@@ -13,7 +14,12 @@ export default function Tabs({ tab, history, schema, onPick }: Props) {
   if (tab === "History")
     return (
       <section className={card}>
-        <h2 className="mb-2 font-bold">History</h2>
+        <h2 className="mb-2 font-bold">Favourites</h2>
+        {readFavourites().length === 0 && <p>No favourites yet.</p>}
+        {readFavourites().map((q) => (
+          <button key={q} onClick={() => onPick(q)} className="zoom-history block py-1 text-left hover:underline">★ {q}</button>
+        ))}
+        <h2 className="mt-4 mb-2 font-bold">History</h2>
         {history.length === 0 && <p>No questions yet.</p>}
         {history.map((q) => (
           <button key={q} onClick={() => onPick(q)} className="zoom-history block py-1 text-left hover:underline">{q}</button>
