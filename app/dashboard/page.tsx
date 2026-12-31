@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Tabs from "./Tabs";
 import Chart from "./Chart";
+import Insight from "./Insight";
 import ResultTable from "./ResultTable";
 import evalResult from "@/eval/results.json";
 
@@ -133,6 +134,7 @@ export default function Dashboard() {
             <section className={card}>
               <h2 className="mb-2 font-bold">Answer</h2>
               <p>{result.explanation}</p>
+              <Insight rows={result.rows} />
             </section>
             <section className={card}>
               <h2 className="mb-2 font-bold">SQL</h2>
