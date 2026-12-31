@@ -18,7 +18,8 @@ export async function POST(request: Request) {
 
     // 1 first try + 3 retries
     for (let attempt = 1; attempt <= 4; attempt++) {
-      const { sql, explanation } = await generateSql(question, schema, previous);
+      const { sql, explanation, clarification, options } = await generateSql(question, schema, previous);
+      if (clarification) return Response.json({ clarification, options: options ?? [] });
 
       const problem = checkSql(sql);
       if (problem) return Response.json({ error: problem, sql }, { status: 400 });

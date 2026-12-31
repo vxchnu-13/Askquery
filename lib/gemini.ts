@@ -14,6 +14,10 @@ Use only these tables and columns. Explain it in one simple sentence.
 
 Also select the value you compare or rank by, with a clear column name.
 Do not use SQL comments.
+If the question uses a vague word like best, worst or performance without saying what to measure,
+set clarification to one short question, give 2 or 3 short options, and leave sql empty.
+Never do this for sales, top or counts: top and sales mean total amount.
+If the question already has a detail in brackets, do not ask again.
 Order monthly or date results by time, other grouped results by largest value first.
 
 Question: ${question}
@@ -32,7 +36,7 @@ Fix it.` : ""}`;
           responseMimeType: "application/json",
           responseSchema: {
             type: "OBJECT",
-            properties: { sql: { type: "STRING" }, explanation: { type: "STRING" } },
+            properties: { sql: { type: "STRING" }, explanation: { type: "STRING" }, clarification: { type: "STRING" }, options: { type: "ARRAY", items: { type: "STRING" } } },
             required: ["sql", "explanation"],
           },
         },
@@ -46,5 +50,7 @@ Fix it.` : ""}`;
   return JSON.parse(data.candidates[0].content.parts[0].text) as {
     sql: string;
     explanation: string;
+    clarification?: string;
+    options?: string[];
   };
 }

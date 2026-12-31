@@ -57,7 +57,7 @@ for (const [n, { q, sql: correct, ordered }] of questions.entries()) {
   if (status === 500) {
     errors++;
     console.log(`${n + 1}. ERROR ${q}`);
-  } else if (status === 200 && same(expected, data.rows, ordered)) {
+  } else if (status === 200 && same(expected, data.rows ?? [], ordered)) {
     passed++;
     console.log(`${n + 1}. PASS  ${q}`);
   } else {

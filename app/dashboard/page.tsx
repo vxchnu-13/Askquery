@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [clarify, setClarify] = useState<{ clarification: string; options: string[] } | null>(null);
   const [times, setTimes] = useState<number[]>([]); // seconds per answered query
 
   const [tab, setTab] = useState("Ask");
@@ -44,6 +45,7 @@ export default function Dashboard() {
     setLoading(true);
     setError("");
     setResult(null);
+    setClarify(null);
     setCopied(false);
     const start = Date.now();
 
@@ -55,6 +57,10 @@ export default function Dashboard() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
+      if (data.clarification) {
+        setClarify(data);
+        return;
+      }
       setResult(data);
       localStorage.setItem("history", JSON.stringify([q, ...readHistory().filter((x) => x !== q)].slice(0, 20)));
       setTimes((t) => [...t, (Date.now() - start) / 1000]);
@@ -125,9 +131,19 @@ export default function Dashboard() {
           ))}
         </div>
 
+        {clarify && (
+          <section className={card}>
+            <p className="mb-3">{clarify.clarification}</p>
+            <div className="flex flex-wrap gap-3">
+              {clarify.options.map((o) => (
+                <button key={o} onClick={() => ask(`${question} (${o})`)} className={`zoom-sample ${secondary}`}>{o}</button>
+              ))}
+            </div>
+          </section>
+        )}
         {loading && <p className={card}>Thinking...</p>}
         {error && <p className={`${card} text-[#f87171]`}>{error}</p>}
-        {!loading && !error && !result && <p className={card}>Ask a question to see the answer here.</p>}
+        {!loading && !error && !result && !clarify && <p className={card}>Ask a question to see the answer here.</p>}
 
         {result && (
           <>
