@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Tabs from "./Tabs";
+import Chart from "./Chart";
 import ResultTable from "./ResultTable";
 import evalResult from "@/eval/results.json";
 
@@ -143,6 +144,7 @@ export default function Dashboard() {
                 {copied ? "Copied" : "Copy"}
               </button>
             </section>
+            <Chart rows={result.rows} />
             <section className={card}>
               <h2 className="mb-2 font-bold">Result table</h2>
               <ResultTable rows={result.rows} />
