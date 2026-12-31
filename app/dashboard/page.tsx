@@ -19,6 +19,7 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [last, setLast] = useState<{ question: string; sql: string } | null>(null);
   const [clarify, setClarify] = useState<{ clarification: string; options: string[] } | null>(null);
   const [times, setTimes] = useState<number[]>([]); // seconds per answered query
 
@@ -53,7 +54,7 @@ export default function Dashboard() {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: q, last }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
@@ -62,6 +63,7 @@ export default function Dashboard() {
         return;
       }
       setResult(data);
+      setLast({ question: q, sql: data.sql });
       localStorage.setItem("history", JSON.stringify([q, ...readHistory().filter((x) => x !== q)].slice(0, 20)));
       setTimes((t) => [...t, (Date.now() - start) / 1000]);
     } catch (e) {
@@ -122,6 +124,12 @@ export default function Dashboard() {
           </div>
         </section>
 
+        {last && (
+          <p className="text-sm">
+            Follow-up to: {last.question}{" "}
+            <button onClick={() => setLast(null)} className={`zoom-copy ${secondary}`}>New topic</button>
+          </p>
+        )}
         <div className="grid gap-4 md:grid-cols-3">
           {stats.map(([label, value]) => (
             <div key={label} className={card}>

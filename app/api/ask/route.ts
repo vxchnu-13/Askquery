@@ -12,13 +12,18 @@ export async function POST(request: Request) {
     return Response.json({ error: "Ask a question (max 500 characters)" }, { status: 400 });
   }
 
+  const last =
+    typeof body?.last?.question === "string" && typeof body.last.sql === "string"
+      ? { question: body.last.question.slice(0, 500), sql: body.last.sql.slice(0, 2000) }
+      : undefined;
+
   try {
     const schema = await getSchema();
     let previous: { sql: string; error: string } | undefined;
 
     // 1 first try + 3 retries
     for (let attempt = 1; attempt <= 4; attempt++) {
-      const { sql, explanation, clarification, options } = await generateSql(question, schema, previous);
+      const { sql, explanation, clarification, options } = await generateSql(question, schema, previous, last);
       if (clarification) return Response.json({ clarification, options: options ?? [] });
 
       const problem = checkSql(sql);
