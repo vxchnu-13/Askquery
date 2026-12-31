@@ -6,3 +6,14 @@ body {
   background-size: 28px 28px;
   color: #ffffff;
 }
+
+/* one zoom class per button */
+.zoom-run, .zoom-sample, .zoom-copy, .zoom-tab, .zoom-history { cursor: pointer; transition: scale 0.15s ease; }
+.zoom-run:hover { scale: 1.05; }
+.zoom-run:active { scale: 1.12; }
+.zoom-sample:hover { scale: 1.05; }
+.zoom-sample:active { scale: 1.1; }
+.zoom-copy:hover { scale: 1.05; }
+.zoom-copy:active { scale: 1.1; }
+.zoom-tab:hover, .zoom-history:hover { scale: 1.04; }
+.zoom-tab:active, .zoom-history:active { scale: 1.08; }

@@ -16,7 +16,7 @@ export default function Tabs({ tab, history, schema, onPick }: Props) {
         <h2 className="mb-2 font-bold">History</h2>
         {history.length === 0 && <p>No questions yet.</p>}
         {history.map((q) => (
-          <button key={q} onClick={() => onPick(q)} className="block py-1 text-left hover:underline">{q}</button>
+          <button key={q} onClick={() => onPick(q)} className="zoom-history block py-1 text-left hover:underline">{q}</button>
         ))}
       </section>
     );

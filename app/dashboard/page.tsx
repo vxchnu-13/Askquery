@@ -78,7 +78,7 @@ export default function Dashboard() {
         <h1 className="mb-4 text-lg font-bold">SQL Analyst</h1>
         <nav className="flex flex-wrap gap-4 text-sm md:flex-col">
           {["Ask", "History", "Schema", "Eval", "About"].map((item) => (
-            <button key={item} onClick={() => openTab(item)} className={tab === item ? "text-left font-bold" : "text-left opacity-60"}>{item}</button>
+            <button key={item} onClick={() => openTab(item)} className={`zoom-tab text-left ${tab === item ? "font-bold" : "opacity-60"}`}>{item}</button>
           ))}
         </nav>
       </aside>
@@ -102,14 +102,14 @@ export default function Dashboard() {
             <button
               onClick={() => ask(question)}
               disabled={loading || !question.trim()}
-              className="rounded-[10px] bg-[#2563eb] px-5 disabled:opacity-50"
+              className="zoom-run rounded-[10px] bg-[#2563eb] px-5 disabled:opacity-50"
             >
               Run
             </button>
           </div>
           <div className="mt-3 flex flex-wrap gap-3">
             {SAMPLES.map((s) => (
-              <button key={s} onClick={() => ask(s)} disabled={loading} className={secondary}>{s}</button>
+              <button key={s} onClick={() => ask(s)} disabled={loading} className={`zoom-sample ${secondary}`}>{s}</button>
             ))}
           </div>
         </section>
@@ -138,7 +138,7 @@ export default function Dashboard() {
               <pre className="mb-3 whitespace-pre-wrap font-mono text-sm">{result.sql}</pre>
               <button
                 onClick={() => navigator.clipboard.writeText(result.sql).then(() => setCopied(true))}
-                className={secondary}
+                className={`zoom-copy ${secondary}`}
               >
                 {copied ? "Copied" : "Copy"}
               </button>
