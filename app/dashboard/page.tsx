@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Tabs from "./Tabs";
 import ResultTable from "./ResultTable";
 import evalResult from "@/eval/results.json";
 
@@ -17,6 +18,23 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [times, setTimes] = useState<number[]>([]); // seconds per answered query
+
+  const [tab, setTab] = useState("Ask");
+  const [history, setHistory] = useState<string[]>([]);
+  const [schema, setSchema] = useState("");
+
+  function readHistory(): string[] {
+    try { return JSON.parse(localStorage.getItem("history") ?? "[]"); } catch { return []; }
+  }
+
+  async function openTab(name: string) {
+    setTab(name);
+    if (name === "History") setHistory(readHistory());
+    if (name === "Schema" && !schema) {
+      const data = await fetch("/api/schema").then((r) => r.json()).catch(() => ({}));
+      setSchema(data.schema ?? "Could not load schema");
+    }
+  }
 
   async function ask(q: string) {
     if (!q.trim() || loading) return;
@@ -36,6 +54,7 @@ export default function Dashboard() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);
       setResult(data);
+      localStorage.setItem("history", JSON.stringify([q, ...readHistory().filter((x) => x !== q)].slice(0, 20)));
       setTimes((t) => [...t, (Date.now() - start) / 1000]);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong");
@@ -58,14 +77,17 @@ export default function Dashboard() {
       <aside className="border-b border-[#262626] bg-black p-6 md:w-48 md:border-r md:border-b-0">
         <h1 className="mb-4 text-lg font-bold">SQL Analyst</h1>
         <nav className="flex flex-wrap gap-4 text-sm md:flex-col">
-          <span className="font-bold">Ask</span>
-          {["History", "Schema", "Eval", "About"].map((item) => (
-            <span key={item} className="opacity-50" title="Coming soon">{item}</span>
+          {["Ask", "History", "Schema", "Eval", "About"].map((item) => (
+            <button key={item} onClick={() => openTab(item)} className={tab === item ? "text-left font-bold" : "text-left opacity-60"}>{item}</button>
           ))}
         </nav>
       </aside>
 
       <main className="min-w-0 flex-1 space-y-4 p-4 md:p-6">
+        {tab !== "Ask" ? (
+          <Tabs tab={tab} history={history} schema={schema} onPick={(q) => { setTab("Ask"); ask(q); }} />
+        ) : (
+          <>
         <section className={card}>
           <h2 className="mb-2 font-bold">Ask</h2>
           <div className="flex gap-3">
@@ -125,6 +147,8 @@ export default function Dashboard() {
               <h2 className="mb-2 font-bold">Result table</h2>
               <ResultTable rows={result.rows} />
             </section>
+          </>
+        )}
           </>
         )}
       </main>
